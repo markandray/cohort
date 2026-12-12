@@ -6,13 +6,9 @@
 
 Cohort is a portfolio project built around engineering decisions, not only features. [ARCHITECTURE.md](ARCHITECTURE.md) records why each major choice was made, covering authentication, database integrity, concurrent invite redemption, testing, and deployment. See also [PRD.md](PRD.md) for scope and [RULES.md](RULES.md) for conventions.
 
-<!--
-Uncomment once the images are in docs/screenshots/:
-
-![Student dashboard](docs/screenshots/student-dashboard.png)
-![Grading a submission](docs/screenshots/grading.png)
-![Admin invites](docs/screenshots/admin-invites.png)
--->
+![Student dashboard showing an overdue assignment, upcoming work, and a current grade with feedback](docs/screenshots/student-dashboard.png)
+![Teacher assignment page showing graded submissions and an open Grade and Feedback form for a submission that needs grading](docs/screenshots/grading.png)
+![Admin Invites page showing pending, used, and expired teacher invites](docs/screenshots/admin-invites.png)
 
 ## Features
 
