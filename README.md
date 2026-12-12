@@ -158,6 +158,10 @@ npm run dev
 
 Open http://localhost:3000.
 
+### Demo data
+
+Run `npm run seed:demo` from `server/` after applying migrations. It creates fictional accounts for all three roles, classes with enrollments, assignments and submissions, study groups, notes, and sample invites. The seed runs only against a local non-test database. The default demo password is `demo-password-123` for local use only.
+
 ## Testing
 
 ### Backend
