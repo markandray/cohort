@@ -9,14 +9,12 @@ import { Card } from '@/components/ui/card';
 import { Field, Input } from '@/components/ui/form';
 import { PageContainer } from '@/components/ui/page';
 
-export default function SignupPage() {
-  const { signup } = useAuth();
+export default function LoginPage() {
+  const { login } = useAuth();
   const router = useRouter();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
-  const [inviteCode, setInviteCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -25,7 +23,7 @@ export default function SignupPage() {
     setError(null);
     setIsSubmitting(true);
     try {
-      await signup(email, password, name, inviteCode);
+      await login(email, password);
       router.push('/');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
@@ -37,18 +35,9 @@ export default function SignupPage() {
   return (
     <PageContainer width="narrow" className="pt-16">
       <Card className="p-6">
-        <h1 className="text-xl font-semibold tracking-tight">Sign up</h1>
-        <p className="mt-1 text-sm text-muted">Create your Cohort account.</p>
+        <h1 className="text-xl font-semibold tracking-tight">Log in</h1>
+        <p className="mt-1 text-sm text-muted">Welcome back.</p>
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-          <Field label="Name">
-            <Input
-              type="text"
-              autoComplete="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-          </Field>
           <Field label="Email">
             <Input
               type="email"
@@ -61,18 +50,10 @@ export default function SignupPage() {
           <Field label="Password">
             <Input
               type="password"
-              autoComplete="new-password"
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-            />
-          </Field>
-          <Field label="Invite code" hint="Only needed for teacher and admin accounts.">
-            <Input
-              type="text"
-              autoComplete="off"
-              value={inviteCode}
-              onChange={(e) => setInviteCode(e.target.value)}
             />
           </Field>
           {error && (
@@ -81,13 +62,13 @@ export default function SignupPage() {
             </p>
           )}
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Signing up...' : 'Sign up'}
+            {isSubmitting ? 'Logging in...' : 'Log in'}
           </Button>
         </form>
         <p className="mt-6 text-sm text-muted">
-          Already have an account?{' '}
-          <Link href="/login" className="text-accent hover:underline">
-            Log in
+          No account?{' '}
+          <Link href="/signup" className="text-accent hover:underline">
+            Sign up
           </Link>
         </p>
       </Card>
