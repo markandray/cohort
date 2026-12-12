@@ -202,3 +202,8 @@ Production images are multi-stage builds. Schema migrations and the first-admin 
 * Rate limiting on authentication endpoints
 * Password reset and email verification
 * Promoting an existing user's role
+
+
+## License
+
+Released under the [MIT License](LICENSE).
