@@ -15,7 +15,7 @@ together.
   accounts are created through an admin-issued invite code.
 - **Admin** — platform-level oversight: a dashboard of platform-wide counts,
   and management of invite codes (create, list, revoke) that grant teacher or
-  admin accounts. The first admin is created from the command line
+  admin accounts on signup. The first admin is created from the command line
   (see architecture #27).
 
 ## Features
@@ -31,10 +31,9 @@ together.
 - **Enrollment** — students join by class code or class id; duplicate
   enrollment is rejected; the owning teacher (or an admin) can view a class's
   roster.
-- **Assignments and grading** — teachers create assignments on a class;
-  students submit text and/or a link and can resubmit; teachers and admins
-  grade submissions (0-100) with optional feedback; students see their grade
-  and feedback.
+- **Assignments and grading** — the owning teacher or an admin can create
+  assignments and grade submissions (0–100) with optional feedback. Students
+  can submit and resubmit text, a link, or both, and see their grade and feedback.
 - **Study groups** — students create, join and leave groups within a class;
   the creator can rename or delete the group.
 - **Notes** — personal notes, optionally tied to a class; create, edit and

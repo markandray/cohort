@@ -33,9 +33,9 @@ or AI) stays consistent with existing code instead of guessing from context.
   Confirmed with the client which fields it may send; identity fields aren't
   among them.
 - A user's **role is never read from the request body**. Public signup takes
-  no role and always creates a `STUDENT`. `TEACHER`/`ADMIN` accounts come only
-  from a valid invite, and the role is read from the invite row
-  (architecture #13, #23 to #26).
+  no role. Signup without an invite creates a `STUDENT`. Signup with a valid
+  invite reads the privileged role from the invite row. The CLI can bootstrap
+  an admin (ARCHITECTURE.md #13 and #23–#27).
 - Secrets that grant access (invite codes) are generated with
   `crypto.randomBytes`, stored only as a hash, and shown to the creator once.
   Unknown, expired and already-used codes return one identical error so the
@@ -46,8 +46,8 @@ or AI) stays consistent with existing code instead of guessing from context.
 - Ownership checks (e.g. "does this teacher own this class") live in the
   service, not the controller — role-gating is routing logic, ownership is
   business logic (ARCHITECTURE.md #14).
-- Protected routes: `requireAuth` first, `requireRole(...)` after, in that
-  order, as separate composable middleware.
+- Protected routes use `requireAuth` first. Where a route requires a specific
+  role, apply `requireRole(...)` after it as separate middleware.
 
 ## Database
 - Uniqueness is enforced at the DB level (`@@unique`), and the app layer
@@ -64,19 +64,17 @@ or AI) stays consistent with existing code instead of guessing from context.
   test database (ARCHITECTURE.md T6).
 
 ## Environment variables
-- Never read `process.env.X!` directly in application code. All env access
-  goes through `src/config/env.ts`, which fails fast at boot with a clear
-  error if something required is missing.
-- Exception: standalone scripts (`src/scripts/*`) and `config/database.ts`
-  may read the specific variables they need directly, so they don't require
-  the full app configuration (Redis, JWT secrets). They must still fail loudly
-  if a variable is missing.
+- Use `src/config/env.ts` for shared backend configuration. It checks required
+  values at startup. Standalone scripts and the database and Redis adapters
+  read their own settings directly. The server entry point reads `PORT`, and
+  the auth controller checks `NODE_ENV` for cookie security.
 
 ## API response shape
 - Success: `{ <resourceName>: ... }` or `{ <resourceNamePlural>: [...] }` —
   e.g. `{ class: {...} }`, `{ classes: [...] }`, `{ enrollment: {...} }`.
-- Error: always `{ error: "<human-readable message>" }`, never a bare string
-  or a differently-shaped object.
+  Resource operations can also return an empty `204`. Auth, health checks,
+  and GraphQL have their own response shapes.
+- REST controller errors use `{ error: "<human-readable message>" }`.
 - Responses that carry a one-time secret set `Cache-Control: no-store`.
 
 ## Frontend
@@ -85,8 +83,8 @@ or AI) stays consistent with existing code instead of guessing from context.
   Never introduce a second token/auth mechanism, even for a single page.
 - Access token lives in memory only. Never write it to `localStorage`,
   `sessionStorage`, or a JS-readable cookie (ARCHITECTURE.md #16).
-- Pages: `'use client'`, explicit `isLoading` / `error` states as separate
-  early returns before the main render.
+- Interactive pages use `'use client'`. Pages that fetch data should handle
+  loading and errors explicitly.
 - **Styling goes through the shared components** in `src/components/ui`
   (`Button`, `Card`, `Badge`, `Field` / `Input` / `Select` / `Textarea`,
   `ListCard` / `ListRow`, `PageContainer` / `PageHeader` / `Section` / `Empty`)
@@ -101,10 +99,11 @@ or AI) stays consistent with existing code instead of guessing from context.
   bump a `reloadKey` state that the effect depends on; don't call a loader
   from a handler.
 - **No `any`.** Type API payloads, or use `unknown` and narrow. `gqlFetch`
-  takes an explicit type argument.
+  accepts an explicit type argument and defaults to `unknown`.
 - Forms are real `<form onSubmit>` elements with labelled fields (`Field`),
   so Enter submits and screen readers get labels. Error messages use
-  `role="alert"`.
+  `role="alert"` for form-level failures. `Field` displays field-level errors
+  alongside the input.
 - Client-side role gating (redirects, hidden nav links) is UX only. The API
   must enforce the same rule (ARCHITECTURE.md #28).
 - Before committing frontend work: `npm run lint && npm run build`.
