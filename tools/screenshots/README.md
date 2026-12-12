@@ -1,10 +1,8 @@
 # README screenshots
 
-Use the local Docker Compose development database with fictional demo data. Seed a fresh local development database for a new set of captures if the sample deadlines or pending invite have aged out. Seed reruns preserve existing rows and their dates.
+Use a local Docker Compose development database containing only the seeded fictional data. Seed a fresh development database when the sample deadlines or pending invite age out. Seed reruns preserve existing rows and their dates.
 
-The current checkout renders a signup form at `/login`. Capture requires that route to present the sign-in form and authenticate the three seeded accounts.
-
-1. From the repository root, run `docker compose up -d`. Set up `server/.env` as described in the [root README](../../README.md#getting-started), using the Compose development database.
+1. From the repository root, run `docker compose up -d`. Set up `server/.env` as described in the [root README](../../README.md#getting-started), using a development database. If your usual database has other data, create a fresh one with `docker compose exec -T postgres createdb -U postgres cohort_screenshots_dev` and use that database name in the server's `DATABASE_URL`.
 2. In a terminal from the repository root, run:
 
    ```sh

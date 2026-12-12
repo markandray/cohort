@@ -42,6 +42,7 @@ const captures = [
   },
   {
     file: 'grading.png',
+    showShortPage: true,
     email: 'anita.rao@example.com',
     async prepare(page) {
       await page.getByRole('link', { name: /Arjun Mehta · Poster Critique/ }).click();
@@ -70,7 +71,7 @@ const captures = [
   },
 ];
 
-async function capture(browser, { file, email, prepare }, deviceScaleFactor) {
+async function capture(browser, { file, email, prepare, showShortPage }, deviceScaleFactor) {
   const context = await browser.newContext({
     viewport,
     colorScheme: 'light',
@@ -83,7 +84,11 @@ async function capture(browser, { file, email, prepare }, deviceScaleFactor) {
     await prepare(page);
     await page.waitForLoadState('networkidle');
     await page.evaluate(() => window.scrollTo(0, 0));
-    return await page.screenshot({ animations: 'disabled' });
+    const fullPage = showShortPage && await page.evaluate(
+      (maxHeight) => document.documentElement.scrollHeight <= maxHeight,
+      viewport.height * 1.5,
+    );
+    return await page.screenshot({ animations: 'disabled', fullPage });
   } catch (error) {
     throw new Error(`${file} (${email}): ${error.message}`);
   } finally {
