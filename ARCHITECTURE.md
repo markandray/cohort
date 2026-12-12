@@ -1,5 +1,7 @@
 # Cohort — Architecture Decisions
 
+See also: PRD.md for scope and RULES.md for conventions.
+
 A running log of the "why" behind each major decision. Updated as the project evolves.
 
 See also: [Tooling & CI Decisions](#tooling--ci-decisions) below, for
@@ -21,12 +23,13 @@ specified queries, avoiding over/under-fetching. Everything else is plain
 resource CRUD where REST's simplicity wins and GraphQL's schema/resolver
 overhead isn't justified.
 
-## 3. Caching — Redis for query caching, not sessions
-**Decision:** Redis caches expensive/frequent reads (dashboard aggregation).
+## 3. Redis — token revocation and possible query caching
+**Decision:** Redis was selected for possible caching of expensive or frequent
+reads. Dashboard aggregation currently queries PostgreSQL through Prisma.
 Auth stays stateless via JWT — no server-side session store.
 **Why:** JWTs are stateless by design; a session store would fight that pattern.
-The dashboard query is the clear Week 1 caching target. A refresh-token
-blacklist (for logout/revocation) is a likely future addition.
+The dashboard query was the initial caching target.
+The refresh-token blacklist this anticipated is implemented in #12.
 
 ## 4. Database Layer — Prisma, not raw SQL
 **Decision:** Prisma ORM over PostgreSQL, unlike IMS (which deliberately uses
@@ -361,17 +364,18 @@ the experience, the server holds the line.
 ## 29. UI foundation — semantic tokens and a small in-repo component set, not a component library
 **Decision:** Colors, borders and states are defined once as semantic tokens in
 `globals.css` using Tailwind v4's `@theme` (`bg-surface`, `text-muted`,
-`border-line`, `text-danger`, `bg-accent-soft`, ...). Thirteen small components in
+`border-line`, `text-danger`, `bg-accent-soft`, ...). Shared components in
 `client/src/components/ui` (`Button`, `Card`, `Badge`, `Field`/`Input`/`Select`/
-`Textarea`, `ListCard`/`ListRow`, `PageContainer`/`PageHeader`/`Section`/`Empty`)
-replace the utility strings that were copy-pasted across every page. Forms use
-real `<form>` elements with labelled fields, errors carry `role="alert"`, and
-focus rings are defined globally. The app is locked to a light theme for now.
+`Textarea`, `ListCard`/`ListRow`, `Stat`, `PageContainer`/`PageHeader`/
+`Section`/`Empty`)
+replace repeated utility strings. Forms use real `<form>` elements with
+labelled fields. Form-level errors use `role="alert"`, and focus rings are
+defined globally. The app is locked to a light theme for now.
 **Why:** Before this, every page repeated `border rounded px-4 py-2`, hardcoded
 `text-red-600` and `text-gray-500`, and the dark-mode media query flipped the
 page background without any page styles following it, so dark mode was
-half-working. Tokens make a restyle a one-file change and make dark mode a
-single extra `@media` block later, which is why it was deferred and not faked.
+half-working. The semantic palette lives in one file, which gives a future
+dark theme a single place to override colors.
 A component library (shadcn, MUI) was rejected because this app needs about a
 dozen simple components, not a design system, and writing them keeps the
 styling understandable end to end. The tradeoff is that complex interactive
@@ -379,13 +383,13 @@ pieces (modals, dropdowns, focus traps) are not covered; if one is needed,
 adopt a headless library such as Radix for that piece instead of hand-rolling
 accessibility behavior. A related bug found along the way: `body` forced
 `font-family: Arial`, which silently overrode the Geist font the layout loads,
-so Geist had never actually been applied.
+so Geist had never actually been applied. The Arial override was removed.
 
 ## 30. Data loading in client pages — loader inside the effect, refetch by key
-**Decision:** Every page defines its async loader *inside* the `useEffect` that
-calls it, starts its loading flag as `true` and only ever sets it to `false`,
-and refetches after a mutation by bumping a `reloadKey` state that the effect
-depends on. Handlers never call a loader directly.
+**Decision:** Pages that load data in an effect define their async loader
+inside that effect. On the classes and admin invites pages, loading starts at
+`true` and clears after the initial fetch. Mutations on those pages bump a
+`reloadKey` dependency to refetch in the background.
 **Why:** The React Hooks lint rule `set-state-in-effect` (part of the React
 Compiler checks) flagged the old pattern of a component-level `loadX()`
 function called from an effect, and `exhaustive-deps` flagged the same shape on
@@ -509,8 +513,8 @@ into a Prisma query.
 
 ## T8. Client lint and build run in CI
 **Decision:** A `client-checks` job runs `npm ci`, `npm run lint` and
-`npm run build` on every push and pull request, in parallel with the backend
-test job.
+`npm run build` on pushes to `main` and pull requests targeting `main`, in
+parallel with the backend test job.
 **Why:** The backend suite cannot see frontend problems. Lint caught real
 issues that no server test would have: effects that set state synchronously,
 a missing hook dependency, and untyped `any` in API helpers. The production
