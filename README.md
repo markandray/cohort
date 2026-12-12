@@ -1,6 +1,6 @@
 # Cohort
 
-![CI](https://github.com/markandray/cohort/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/markandray/cohort/actions/workflows/ci.yml/badge.svg)](https://github.com/markandray/cohort/actions/workflows/ci.yml)
 
 **A full-stack classroom platform** where teachers manage classes and assignments, students submit work and track grades, and admins control how privileged accounts are created.
 
@@ -90,7 +90,7 @@ The full log is in [ARCHITECTURE.md](ARCHITECTURE.md). A few highlights:
 
 ### Prerequisites
 
-* Node.js 20 or later
+* Node.js 20.19+ (20.x), 22.12+ (22.x), or 24+, as required by Prisma 7
 * Docker and Docker Compose
 * npm
 
@@ -120,6 +120,7 @@ Install dependencies, apply migrations, and start the server:
 ```bash
 cd server
 npm install
+npx prisma generate
 npx prisma migrate deploy
 npm run dev
 ```
@@ -163,11 +164,11 @@ Open http://localhost:3000.
 
 The suite covers authentication, authorization, enrollment, submissions and grading, notes, study groups, dashboard queries, invite management, and concurrent invite redemption.
 
-It needs PostgreSQL, Redis, and a dedicated database configured in `server/.env.test`. **The suite truncates every table, so never point it at a database whose data you want to keep.**
+It needs PostgreSQL, Redis, and a dedicated database configured in `server/.env.test`. **The suite truncates application tables.** Clear any shell overrides for `DATABASE_URL` and `REDIS_URL` first so both commands use the test configuration.
 
 ```bash
 cd server
-npx prisma migrate deploy   # run against the test database first
+node --env-file=.env.test ./node_modules/prisma/build/index.js migrate deploy
 npm test
 ```
 
@@ -187,7 +188,7 @@ The GitHub Actions workflow starts PostgreSQL and Redis service containers, appl
 
 ### AWS infrastructure
 
-Terraform defines the deployment environment: VPC, ECS Fargate, RDS, Redis, ECR, IAM, SSM parameters, and CloudWatch. It is provisioned on demand for demonstrations and destroyed afterward, not left running.
+Terraform defines the deployment environment: VPC, ECS Fargate, RDS, Redis, ECR, IAM, SSM parameters, and CloudWatch. It is provisioned on demand for demonstrations and destroyed afterward. Both ECS services default to zero desired tasks, so Fargate compute costs start only when the services are scaled up. RDS and the Redis instance can still incur charges.
 
 GitHub Actions authenticates to AWS through OIDC, so no long-lived AWS keys are stored in GitHub secrets.
 
@@ -197,7 +198,7 @@ Production images are multi-stage builds. Schema migrations and the first-admin 
 
 ## Roadmap
 
-* Dark mode (the UI is built on semantic design tokens, so this is one additional theme block)
+* Dark mode (the UI is built on semantic design tokens)
 * Rate limiting on authentication endpoints
 * Password reset and email verification
 * Promoting an existing user's role
