@@ -11,7 +11,8 @@
     "postinstall": "prisma skills sync || exit 0",
     "create-admin": "ts-node-dev --transpile-only src/scripts/create-admin.ts",
     "create-admin:prod": "node dist/scripts/create-admin.js",
-    "migrate:test": "node --env-file=.env.test ./node_modules/prisma/build/index.js migrate deploy"
+    "migrate:test": "node --env-file=.env.test ./node_modules/prisma/build/index.js migrate deploy",
+    "seed:demo": "ts-node-dev --transpile-only src/scripts/seed-demo.ts"
   },
   "keywords": [],
   "author": "",
