@@ -10,7 +10,8 @@
     "test": "jest --runInBand",
     "postinstall": "prisma skills sync || exit 0",
     "create-admin": "ts-node-dev --transpile-only src/scripts/create-admin.ts",
-    "create-admin:prod": "node dist/scripts/create-admin.js"
+    "create-admin:prod": "node dist/scripts/create-admin.js",
+    "migrate:test": "node --env-file=.env.test ./node_modules/prisma/build/index.js migrate deploy"
   },
   "keywords": [],
   "author": "",

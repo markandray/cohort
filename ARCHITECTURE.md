@@ -1,11 +1,7 @@
 # Cohort — Architecture Decisions
 
-See also: PRD.md for scope and RULES.md for conventions.
-
-A running log of the "why" behind each major decision. Updated as the project evolves.
-
-See also: [Tooling & CI Decisions](#tooling--ci-decisions) below, for
-build/test/deploy-process decisions as opposed to application architecture.
+See also: [PRD.md](PRD.md) for scope, [RULES.md](RULES.md) for conventions, and
+[Tooling & CI Decisions](#tooling--ci-decisions) below for build, test and deploy decisions.
 
 ## 1. Repo Structure — Monorepo
 **Decision:** Single repo with `/client` and `/server` folders, not separate repos.

@@ -118,3 +118,5 @@ or AI) stays consistent with existing code instead of guessing from context.
 - Frontend page → browser-test both the happy path and each distinct backend
   response the page has to handle (e.g. 201 vs 409 on enroll), once per role
   that can reach it.
+New required configuration goes in `src/config/env.ts`, not in a fresh
+`process.env` read.
